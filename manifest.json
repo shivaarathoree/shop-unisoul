@@ -1,0 +1,22 @@
+{
+  "name": "MyShop - Inventory Companion",
+  "short_name": "MyShop",
+  "description": "Simple, visual, ownership-focused inventory companion for Indian retail stores.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f6fa",
+  "theme_color": "#1e3a8a",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ]
+}

@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>MyShop - Inventory Companion</title>
+  <meta name="description" content="A simple, visual, ownership-focused inventory companion for Indian retail store owners.">
+  
+  <!-- Premium Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Noto+Sans+Devanagari:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="styles.css">
+  
+  <!-- PWA Manifest & App Icons -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1e3a8a">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+</head>
+<body>
+  <!-- Main Phone Simulator Container (Centers on desktop, full-screen on mobile) -->
+  <div class="app-container" id="appContainer">
+    
+    <!-- ONBOARDING SCREEN -->
+    <div id="screen-onboarding" class="screen active">
+      <div class="onboarding-card">
+        <div class="brand-hero">
+          <div class="logo-circle">
+            <svg viewBox="0 0 24 24" class="logo-icon"><path d="M20 7h-4V4c0-1.1-.9-2-2-2h-4c-1.1 0-2 .9-2 2v3H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2zM10 4h4v3h-4V4zM4 19V9h16v10H4z"/></svg>
+          </div>
+          <h1>MyShop</h1>
+          <p class="subtitle" data-tr="welcome_sub">आपका अपना इन्वेंटरी साथी</p>
+        </div>
+
+        <!-- Step 1: Language Switcher -->
+        <div class="onboarding-step" id="onboarding-step-1">
+          <h2 data-tr="choose_lang">भाषा चुनें / Choose Language</h2>
+          <div class="lang-grid">
+            <button type="button" class="btn-lang active" onclick="setLanguage('en')">
+              <span class="lang-title">English</span>
+              <span class="lang-sub">Simple English</span>
+            </button>
+            <button type="button" class="btn-lang" onclick="setLanguage('hi')">
+              <span class="lang-title">हिन्दी</span>
+              <span class="lang-sub">सरल हिंदी</span>
+            </button>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="nextOnboardingStep(2)">
+            <span data-tr="continue">आगे बढ़ें</span> &rarr;
+          </button>
+        </div>
+
+        <!-- Step 2: Shop Details -->
+        <div class="onboarding-step hidden" id="onboarding-step-2">
+          <h2 data-tr="enter_shop_details">दुकान की जानकारी भरें</h2>
+          
+          <div class="form-group">
+            <label for="shop-name-input" data-tr="label_shop_name">दुकान का नाम</label>
+            <input type="text" id="shop-name-input" placeholder="e.g. Sharma Electricals" autocomplete="off">
+          </div>
+
+          <div class="form-group">
+            <label data-tr="label_shop_type">दुकान का प्रकार (कैटेगरी)</label>
+            <div class="store-type-grid">
+              <label class="store-type-card">
+                <input type="radio" name="store-type" value="electrical" checked>
+                <div class="card-inner">
+                  <div class="type-icon">⚡</div>
+                  <span data-tr="type_electrical">इलेक्ट्रिकल</span>
+                </div>
+              </label>
+              <label class="store-type-card">
+                <input type="radio" name="store-type" value="hardware">
+                <div class="card-inner">
+                  <div class="type-icon">🛠️</div>
+                  <span data-tr="type_hardware">हार्डवेयर</span>
+                </div>
+              </label>
+              <label class="store-type-card">
+                <input type="radio" name="store-type" value="sanitary">
+                <div class="card-inner">
+                  <div class="type-icon">🚿</div>
+                  <span data-tr="type_sanitary">सैनिटरी</span>
+                </div>
+              </label>
+              <label class="store-type-card">
+                <input type="radio" name="store-type" value="appliances">
+                <div class="card-inner">
+                  <div class="type-icon">📺</div>
+                  <span data-tr="type_appliances">एप्लायंसेज</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-secondary" onclick="prevOnboardingStep(1)">&larr; <span data-tr="back">पीछे</span></button>
+            <button type="button" class="btn btn-primary" onclick="finishOnboarding()" data-tr="finish_setup">शुरू करें</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- APP CORE VIEW (Hidden initially, shown after onboarding) -->
+    <div id="app-core" class="hidden">
+      
+      <!-- TOP STATUS BAR (Dynamic banner) -->
+      <header class="app-header">
+        <div class="shop-badge">
+          <div class="shop-avatar">🏪</div>
+          <div class="shop-info">
+            <h3 id="shop-display-name">Sharma Electricals</h3>
+            <span class="shop-status-text" id="shop-display-category">Electrical Shop</span>
+          </div>
+        </div>
+        <button class="btn-lang-toggle" onclick="toggleLanguageQuick()" id="quick-lang-btn">HI</button>
+      </header>
+
+      <!-- VIEWPORTS CONTAINER -->
+      <main class="app-content">
+        
+        <!-- TAB 1: DASHBOARD ("MY SHOP" / मेरी दुकान) -->
+        <section id="tab-dashboard" class="tab-panel active">
+          <!-- Store Valuation Block -->
+          <div class="store-value-card">
+            <div class="val-header">
+              <span class="val-title" data-tr="store_value">सामान की कुल कीमत (Store Value)</span>
+              <div class="pulse-indicator"></div>
+            </div>
+            <h1 class="val-amount" id="dash-store-value">₹ 0</h1>
+            
+            <div class="val-grid">
+              <div class="val-sub-item">
+                <span data-tr="purchase_value">खरीद मूल्य</span>
+                <div class="val-sub-num" id="dash-purchase-value">₹ 0</div>
+              </div>
+              <div class="val-sub-item">
+                <span data-tr="selling_value">बिक्री मूल्य</span>
+                <div class="val-sub-num" id="dash-selling-value">₹ 0</div>
+              </div>
+              <div class="val-sub-item highlight-profit">
+                <span data-tr="expected_profit">संभावित मुनाफा</span>
+                <div class="val-sub-num profit-num" id="dash-expected-profit">₹ 0</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stock Alerts Banner -->
+          <div class="alert-cards-grid">
+            <div class="status-summary-card total" onclick="switchTab('inventory')">
+              <div class="summary-icon">📦</div>
+              <div class="summary-info">
+                <span class="summary-label" data-tr="total_products">कुल प्रोडक्ट्स</span>
+                <span class="summary-number" id="dash-total-count">0</span>
+              </div>
+            </div>
+            <div class="status-summary-card warning" onclick="switchTab('lowstock')">
+              <div class="summary-icon">⚠️</div>
+              <div class="summary-info">
+                <span class="summary-label" data-tr="low_stock">कम स्टॉक</span>
+                <span class="summary-number" id="dash-low-count">0</span>
+              </div>
+            </div>
+            <div class="status-summary-card danger" onclick="switchTab('lowstock')">
+              <div class="summary-icon">🚨</div>
+              <div class="summary-info">
+                <span class="summary-label" data-tr="out_of_stock">स्टॉक खत्म</span>
+                <span class="summary-number" id="dash-out-count">0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Action Banner -->
+          <div class="action-promo-card" onclick="openAddProductModal()">
+            <div class="promo-text">
+              <h4 data-tr="quick_add_title">आइटम की फोटो खींचकर जोड़ें</h4>
+              <p data-tr="quick_add_sub">AI अपने आप नाम और कीमत पहचान लेगा</p>
+            </div>
+            <div class="promo-btn">
+              <svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 4h3l2-2h6l2 2h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2m8 3a5 5 0 0 0-5 5a5 5 0 0 0 5 5a5 5 0 0 0 5-5a5 5 0 0 0-5-5m0 2a3 3 0 0 1 3 3a3 3 0 0 1-3 3a3 3 0 0 1-3-3a3 3 0 0 1 3-3Z"/></svg>
+            </div>
+          </div>
+
+          <!-- Recent Additions Visual Feed -->
+          <div class="visual-feed-header">
+            <h3 data-tr="recent_products">हाल ही में जोड़े गए</h3>
+            <button class="link-btn" onclick="switchTab('inventory')" data-tr="view_all">सभी देखें</button>
+          </div>
+          <div class="visual-feed-grid" id="dash-recent-grid">
+            <!-- Dynamically populated cards -->
+          </div>
+        </section>
+
+
+        <!-- TAB 2: INVENTORY LISTING ("ITEMS" / सामान) -->
+        <section id="tab-inventory" class="tab-panel">
+          <!-- WhatsApp Search Bar -->
+          <div class="search-sticky-wrapper">
+            <div class="search-bar-container">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="inventory-search" placeholder="सामान, ब्रांड या कैटेगरी खोजें..." data-tr-placeholder="search_placeholder" oninput="handleSearch()">
+              <button class="clear-search-btn hidden" id="search-clear" onclick="clearSearch()">×</button>
+            </div>
+            <!-- Category Horizontal Scroll Filters -->
+            <div class="category-filters-container" id="category-filter-chips">
+              <!-- Dynamically populated category chips -->
+            </div>
+          </div>
+
+          <!-- Visual Cards Grid -->
+          <div class="products-grid-view" id="inventory-products-grid">
+            <!-- Dynamically populated cards -->
+          </div>
+          
+          <!-- Empty Search State -->
+          <div class="empty-state hidden" id="inventory-empty-state">
+            <div class="empty-icon">🔍</div>
+            <h4 data-tr="no_results">कोई प्रोडक्ट नहीं मिला</h4>
+            <p data-tr="no_results_sub">नाम या ब्रांड बदलकर दोबारा खोजें</p>
+          </div>
+        </section>
+
+
+        <!-- TAB 3: LOW STOCK ACTIONS ("LOW STOCK" / कम स्टॉक) -->
+        <section id="tab-lowstock" class="tab-panel">
+          <div class="attention-header">
+            <h2 data-tr="action_needed_title">इनपर ध्यान दें</h2>
+            <p data-tr="action_needed_sub">यह सामान दुकान में खत्म होने वाला है</p>
+          </div>
+
+          <div class="low-stock-list" id="low-stock-items-container">
+            <!-- Dynamically populated low stock cards with quick restocking actions -->
+          </div>
+
+          <!-- Empty Low Stock State -->
+          <div class="empty-state hidden" id="lowstock-empty-state">
+            <div class="empty-icon-success">✅</div>
+            <h4 data-tr="all_stock_ok">सब ठीक है!</h4>
+            <p data-tr="all_stock_ok_sub">किसी भी प्रोडक्ट का स्टॉक कम नहीं है</p>
+          </div>
+        </section>
+
+
+        <!-- TAB 4: SETTINGS ("SETTINGS" / सेटिंग्स) -->
+        <section id="tab-settings" class="tab-panel">
+          <h2 class="section-title" data-tr="settings">सेटिंग्स</h2>
+
+          <div class="settings-group">
+            <div class="settings-group-title" data-tr="set_shop_profile">दुकान की प्रोफाइल</div>
+            
+            <div class="settings-row">
+              <div class="setting-desc">
+                <span class="setting-label" data-tr="label_shop_name">दुकान का नाम</span>
+                <input type="text" id="settings-shop-name" class="setting-input" onchange="saveSettingsChange()">
+              </div>
+            </div>
+
+            <div class="settings-row">
+              <div class="setting-desc">
+                <span class="setting-label" data-tr="label_shop_type">दुकान की कैटेगरी</span>
+                <select id="settings-shop-category" class="setting-select" onchange="saveSettingsChange()">
+                  <option value="electrical" data-tr="type_electrical">इलेक्ट्रिकल</option>
+                  <option value="hardware" data-tr="type_hardware">हार्डवेयर</option>
+                  <option value="sanitary" data-tr="type_sanitary">सैनिटरी</option>
+                  <option value="appliances" data-tr="type_appliances">एप्लायंसेज</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <div class="settings-group-title" data-tr="set_language">भाषा (Language)</div>
+            <div class="settings-row">
+              <div class="lang-switch-toggle">
+                <button type="button" class="btn-toggle-option" id="toggle-lang-en" onclick="setLanguage('en')">English</button>
+                <button type="button" class="btn-toggle-option" id="toggle-lang-hi" onclick="setLanguage('hi')">हिन्दी</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <div class="settings-group-title" data-tr="set_system">सिस्टम ऑप्शन्स</div>
+            <div class="settings-row clickable" onclick="resetToDemoData()">
+              <div class="setting-desc">
+                <span class="setting-label danger-text" data-tr="reset_demo">डेमो डेटा लोड करें</span>
+                <span class="setting-sub" data-tr="reset_demo_sub">शुरुआती प्रोडक्ट्स दोबारा भरें (नया डेटा मिट जाएगा)</span>
+              </div>
+              <div class="setting-action">&rarr;</div>
+            </div>
+            <div class="settings-row clickable" onclick="clearAllData()">
+              <div class="setting-desc">
+                <span class="setting-label danger-text" data-tr="clear_all">सभी डेटा साफ करें</span>
+                <span class="setting-sub" data-tr="clear_all_sub">दुकान का सारा डेटा हटाकर शुरू से सेटअप करें</span>
+              </div>
+              <div class="setting-action">&rarr;</div>
+            </div>
+          </div>
+
+          <!-- Bottom Branding -->
+          <div class="settings-footer">
+            <div class="logo-small">🏪</div>
+            <h3>MyShop v1.0.0</h3>
+            <p data-tr="made_for_india">भारतीय दुकानदारों के लिए गर्व से निर्मित 🇮🇳</p>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- BOTTOM NAVIGATION BAR (Fixed height 64px, large buttons) -->
+      <footer class="app-navigation">
+        <button class="nav-item active" id="nav-dashboard" onclick="switchTab('dashboard')">
+          <svg viewBox="0 0 24 24" class="nav-icon"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+          <span class="nav-label" data-tr="my_shop">मेरी दुकान</span>
+        </button>
+        <button class="nav-item" id="nav-inventory" onclick="switchTab('inventory')">
+          <svg viewBox="0 0 24 24" class="nav-icon"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12z"/></svg>
+          <span class="nav-label" data-tr="items">सामान</span>
+        </button>
+        
+        <!-- FLOATING ADD BUTTON -->
+        <div class="fab-wrapper">
+          <button class="fab-btn" onclick="openAddProductModal()" aria-label="Add Product">
+            <svg viewBox="0 0 24 24" class="fab-icon"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+          </button>
+        </div>
+
+        <button class="nav-item" id="nav-lowstock" onclick="switchTab('lowstock')">
+          <div class="nav-badge-container">
+            <svg viewBox="0 0 24 24" class="nav-icon"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
+            <span class="badge hidden" id="nav-low-badge">0</span>
+          </div>
+          <span class="nav-label" data-tr="low_stock">कम स्टॉक</span>
+        </button>
+        <button class="nav-item" id="nav-settings" onclick="switchTab('settings')">
+          <svg viewBox="0 0 24 24" class="nav-icon"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+          <span class="nav-label" data-tr="settings">सेटिंग्स</span>
+        </button>
+      </footer>
+
+    </div>
+
+
+    <!-- FULLSCREEN MODAL FOR ADDING PRODUCTS -->
+    <div id="add-product-modal" class="modal-overlay">
+      <div class="modal-content">
+        <header class="modal-header">
+          <h2 id="modal-title" data-tr="add_product_title">नया आइटम जोड़ें</h2>
+          <button class="btn-close-modal" onclick="closeAddProductModal()">×</button>
+        </header>
+
+        <div class="modal-body">
+          <!-- Flow Tab 1: Simulated Camera & Scanning -->
+          <div id="add-flow-scan" class="add-flow-step">
+            <p class="step-instruction" data-tr="scan_inst">सामान की फोटो खींचें, AI सारी जानकारी भर देगा</p>
+            
+            <div class="camera-viewport-container">
+              <!-- Robust camera capture file input fallback -->
+              <input type="file" id="camera-file-input" accept="image/*" capture="environment" style="display: none;" onchange="handleCameraFileSelect(event)">
+              <!-- Live Video Stream or simulated image frame selector -->
+              <video id="webcam-video" autoplay playsinline class="hidden"></video>
+              <div id="webcam-fallback" class="webcam-simulator active">
+                <div class="sim-bg-dots"></div>
+                <div class="selected-photo-preview-container">
+                  <img id="simulated-photo-view" src="" class="hidden">
+                  <div class="photo-select-prompt" id="photo-prompt-text">
+                    <span class="icon">📷</span>
+                    <span data-tr="photo_prompt">नीचे दी गई फोटो में से एक चुनें या कैमरा चालू करें</span>
+                  </div>
+                </div>
+
+                <!-- Laser scanning line animation overlay -->
+                <div class="laser-scanner hidden" id="laser-scanner">
+                  <div class="laser-line"></div>
+                  <div class="scanner-glow"></div>
+                  <div class="scanning-label" data-tr="scanning_ai">AI सामान पहचान रहा है...</div>
+                </div>
+              </div>
+
+              <!-- Camera Interface Controls -->
+              <div class="camera-controls">
+                <button type="button" class="btn-capture hidden" id="capture-shutter-btn" onclick="captureLivePhoto()">
+                  <div class="shutter-inner"></div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Option A: Selection of high-res presets for simple testing -->
+            <div class="mock-presets-container" id="mock-presets-group">
+              <span class="presets-label" data-tr="select_preset">जल्दी जांचने के लिए इनमें से एक चुनें:</span>
+              <div class="presets-row">
+                <div class="preset-chip" onclick="selectMockPhoto('led_bulb')">
+                  <span class="chip-emoji">💡</span> LED Bulb
+                </div>
+                <div class="preset-chip" onclick="selectMockPhoto('modular_switch')">
+                  <span class="chip-emoji">🔌</span> Switch
+                </div>
+                <div class="preset-chip" onclick="selectMockPhoto('wire_coil')">
+                  <span class="chip-emoji">🔴</span> Wire Coil
+                </div>
+                <div class="preset-chip" onclick="selectMockPhoto('brass_tap')">
+                  <span class="chip-emoji">🚰</span> Tap
+                </div>
+                <div class="preset-chip" onclick="selectMockPhoto('pvc_elbow')">
+                  <span class="chip-emoji">📐</span> PVC Elbow
+                </div>
+              </div>
+            </div>
+
+            <div class="action-footer">
+              <button type="button" class="btn btn-secondary" onclick="toggleCameraHardware()" id="btn-camera-toggle">
+                <span class="icon">📹</span> <span data-tr="use_camera">कैमरा चालू करें</span>
+              </button>
+              <button type="button" class="btn btn-secondary" onclick="openManualFormDirect()" data-tr="enter_manually">
+                बिना फोटो के भरें
+              </button>
+            </div>
+          </div>
+
+          <!-- Flow Tab 2: AI Suggestions / Manual Confirmation Form -->
+          <div id="add-flow-form" class="add-flow-step hidden">
+            
+            <div class="scan-success-badge">
+              <span class="icon">✨</span> <span data-tr="ai_detected_msg">AI ने सामान पहचान लिया है!</span>
+            </div>
+
+            <form id="product-details-form" onsubmit="saveProduct(event)">
+              
+              <!-- Selected Photo Thumbnail -->
+              <div class="form-thumbnail-preview">
+                <img id="form-img-preview" src="">
+                <button type="button" class="change-photo-btn" onclick="backToScan()" data-tr="retake">दुबारा खींचें</button>
+              </div>
+
+              <!-- Product Name -->
+              <div class="form-group">
+                <label for="prod-name" data-tr="label_prod_name">आइटम का नाम</label>
+                <input type="text" id="prod-name" required placeholder="e.g. Havells LED Bulb 9W">
+              </div>
+
+              <div class="form-row">
+                <!-- Brand -->
+                <div class="form-group">
+                  <label for="prod-brand" data-tr="label_prod_brand">ब्रांड</label>
+                  <input type="text" id="prod-brand" placeholder="e.g. Havells">
+                </div>
+                <!-- Category -->
+                <div class="form-group">
+                  <label for="prod-category" data-tr="label_prod_category">कैटेगरी</label>
+                  <input type="text" id="prod-category" required placeholder="e.g. Lighting">
+                </div>
+              </div>
+
+              <!-- Numeric Values Form Fields -->
+              <div class="form-group">
+                <label for="prod-qty" data-tr="label_prod_qty">मात्रा (स्टॉक संख्या)</label>
+                <div class="qty-counter-input">
+                  <button type="button" class="qty-btn" onclick="adjustFormQty(-1)">-</button>
+                  <input type="number" id="prod-qty" required min="0" value="10">
+                  <button type="button" class="qty-btn" onclick="adjustFormQty(1)">+</button>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <!-- Purchase Price -->
+                <div class="form-group">
+                  <label for="prod-purchase" data-tr="label_purchase_price">खरीद रेट (₹)</label>
+                  <input type="number" id="prod-purchase" required min="0" placeholder="0">
+                </div>
+                <!-- Selling Price -->
+                <div class="form-group">
+                  <label for="prod-selling" data-tr="label_selling_price">बिक्री रेट (₹)</label>
+                  <input type="number" id="prod-selling" required min="0" placeholder="0">
+                </div>
+              </div>
+
+              <!-- Min Stock Alert Threshold -->
+              <div class="form-group">
+                <label for="prod-min-qty" data-tr="label_min_stock">न्यूनतम मात्रा (चेतावनी सीमा)</label>
+                <span class="label-sub" data-tr="min_stock_sub">जब स्टॉक इससे कम होगा, तो ऐप अलर्ट करेगा</span>
+                <input type="number" id="prod-min-qty" required min="0" value="5">
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="btn-row">
+                <button type="button" class="btn btn-secondary" onclick="backToScan()" data-tr="cancel">रद्द करें</button>
+                <button type="submit" class="btn btn-primary" data-tr="save_product">आइटम सेव करें</button>
+              </div>
+
+            </form>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- FULLSCREEN MODAL FOR EDITING/DETAILS OF PRODUCTS -->
+    <div id="edit-product-modal" class="modal-overlay">
+      <div class="modal-content">
+        <header class="modal-header">
+          <h2 id="edit-modal-title" data-tr="edit_product_title">आइटम की जानकारी</h2>
+          <button class="btn-close-modal" onclick="closeEditProductModal()">×</button>
+        </header>
+
+        <div class="modal-body">
+          <form id="edit-product-details-form" onsubmit="saveEditedProduct(event)">
+            
+            <input type="hidden" id="edit-prod-id">
+
+            <!-- Product Photo Thumbnail -->
+            <div class="form-thumbnail-preview">
+              <img id="edit-form-img-preview" src="">
+            </div>
+
+            <!-- Product Name -->
+            <div class="form-group">
+              <label for="edit-prod-name" data-tr="label_prod_name">आइटम का नाम</label>
+              <input type="text" id="edit-prod-name" required placeholder="e.g. Havells LED Bulb 9W">
+            </div>
+
+            <div class="form-row">
+              <!-- Brand -->
+              <div class="form-group">
+                <label for="edit-prod-brand" data-tr="label_prod_brand">ब्रांड</label>
+                <input type="text" id="edit-prod-brand" placeholder="e.g. Havells">
+              </div>
+              <!-- Category -->
+              <div class="form-group">
+                <label for="edit-prod-category" data-tr="label_prod_category">कैटेगरी</label>
+                <input type="text" id="edit-prod-category" required placeholder="e.g. Lighting">
+              </div>
+            </div>
+
+            <!-- Numeric Values Form Fields -->
+            <div class="form-group">
+              <label for="edit-prod-qty" data-tr="label_prod_qty">मात्रा (स्टॉक संख्या)</label>
+              <div class="qty-counter-input">
+                <button type="button" class="qty-btn" onclick="adjustEditFormQty(-1)">-</button>
+                <input type="number" id="edit-prod-qty" required min="0" value="10">
+                <button type="button" class="qty-btn" onclick="adjustEditFormQty(1)">+</button>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <!-- Purchase Price -->
+              <div class="form-group">
+                <label for="edit-prod-purchase" data-tr="label_purchase_price">खरीद रेट (₹)</label>
+                <input type="number" id="edit-prod-purchase" required min="0" placeholder="0">
+              </div>
+              <!-- Selling Price -->
+              <div class="form-group">
+                <label for="edit-prod-selling" data-tr="label_selling_price">बिक्री रेट (₹)</label>
+                <input type="number" id="edit-prod-selling" required min="0" placeholder="0">
+              </div>
+            </div>
+
+            <!-- Min Stock Alert Threshold -->
+            <div class="form-group">
+              <label for="edit-prod-min-qty" data-tr="label_min_stock">न्यूनतम मात्रा (चेतावनी सीमा)</label>
+              <span class="label-sub" data-tr="min_stock_sub">जब स्टॉक इससे कम होगा, तो ऐप अलर्ट करेगा</span>
+              <input type="number" id="edit-prod-min-qty" required min="0" value="5">
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="btn-row" style="margin-top: 16px;">
+              <button type="button" class="btn btn-secondary" onclick="deleteProductDirect()" style="border-color: var(--danger); color: var(--danger);" data-tr="delete_product">हटाएं (Delete)</button>
+              <button type="submit" class="btn btn-primary" data-tr="save_product">सुरक्षित करें</button>
+            </div>
+
+          </form>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
